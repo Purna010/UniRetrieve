@@ -10,7 +10,7 @@ import { staggerContainer, staggerItem, fadeInUp } from '../animations/variants'
 const FILTERS = ['All', 'Lost', 'Found', 'Matched', 'Claimed'];
 
 export default function BrowseItemsPage() {
-  const { items } = useApp();
+  const { items, currentUser } = useApp();
   const [typeFilter, setTypeFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [search, setSearch] = useState('');
@@ -45,13 +45,23 @@ export default function BrowseItemsPage() {
           </p>
         </div>
 
-        <Link
-          to="/report"
-          className="px-5 py-2.5 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] self-start md:self-center flex items-center gap-2"
-        >
-          <span>＋</span>
-          <span>Report Item</span>
-        </Link>
+        {currentUser?.role === 'admin' ? (
+          <Link
+            to="/admin"
+            className="px-5 py-2.5 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] self-start md:self-center flex items-center gap-2"
+          >
+            <span>⚙</span>
+            <span>Admin Dashboard</span>
+          </Link>
+        ) : (
+          <Link
+            to="/report"
+            className="px-5 py-2.5 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] self-start md:self-center flex items-center gap-2"
+          >
+            <span>＋</span>
+            <span>Report Item</span>
+          </Link>
+        )}
       </motion.div>
 
       {/* Search + Filters */}
@@ -149,18 +159,11 @@ export default function BrowseItemsPage() {
           <p className="text-xs mt-1 text-white/40">Try adjusting your filters or search keywords.</p>
         </motion.div>
       ) : (
-        <motion.div
-          variants={staggerContainer}
-          initial="initial"
-          animate="animate"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {filtered.map(item => (
-            <motion.div key={item.id} variants={staggerItem}>
-              <ItemCard item={item} />
-            </motion.div>
+            <ItemCard key={item.id} item={item} />
           ))}
-        </motion.div>
+        </div>
       )}
     </div>
   );

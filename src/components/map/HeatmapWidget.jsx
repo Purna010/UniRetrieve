@@ -6,10 +6,12 @@ export default function HeatmapWidget({ points = [], zones = [] }) {
   const mapInstanceRef = useRef(null);
 
   useEffect(() => {
+    let isCancelled = false;
     if (mapInstanceRef.current || !mapRef.current) return;
 
     // Dynamically import leaflet
     import('leaflet').then((L) => {
+      if (isCancelled || !mapRef.current || mapRef.current._leaflet_id != null) return;
       const map = L.map(mapRef.current, {
         center: [28.614, 77.209],
         zoom: 15,
@@ -54,6 +56,7 @@ export default function HeatmapWidget({ points = [], zones = [] }) {
     });
 
     return () => {
+      isCancelled = true;
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;

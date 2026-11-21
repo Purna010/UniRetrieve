@@ -147,7 +147,7 @@ export function AppProvider({ children }) {
       });
       console.log('Web Push subscription successfully registered on backend.');
     } catch (err) {
-      console.error('Error setting up push notifications:', err);
+      console.warn('Push notification subscription not available or disabled by environment:', err?.message || err);
     }
   }, [currentUser]);
 
@@ -292,12 +292,12 @@ export function AppProvider({ children }) {
     }
   }, [fetchAllData, addToast]);
 
-  const register = useCallback(async (name, email, password, studentId = 'N/A') => {
+  const register = useCallback(async (name, email, password, studentId = 'N/A', collegeId = 'sdmit_ujire') => {
     try {
       const res = await fetch(`${API_URL}/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, studentId })
+        body: JSON.stringify({ name, email, password, studentId, collegeId })
       });
       if (!res.ok) {
         const err = await res.json();
@@ -308,11 +308,41 @@ export function AppProvider({ children }) {
       localStorage.setItem('uniretrieve_token', data.token);
       setCurrentUser(data.user);
       setToken(data.token);
-      addToast({ type: 'success', title: 'Account Created', message: `Welcome to UniRetrieve, ${data.user.name}!` });
+      addToast({ type: 'success', title: 'Account Created', message: `Welcome to UniRetrieve, ${data.user.name} (${data.user.collegeName || 'Student'})!` });
       fetchAllData();
       return true;
     } catch (error) {
       console.error('Registration error:', error);
+      addToast({ type: 'error', title: 'Registration Failed', message: error.message });
+      return false;
+    }
+  }, [fetchAllData, addToast]);
+
+  const institutionalRegister = useCallback(async (staffData) => {
+    try {
+      const res = await fetch(`${API_URL}/auth/institutional-signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(staffData)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Institutional registration failed');
+      }
+      const data = await res.json();
+      localStorage.setItem('uniretrieve_user', JSON.stringify(data.user));
+      localStorage.setItem('uniretrieve_token', data.token);
+      setCurrentUser(data.user);
+      setToken(data.token);
+      addToast({
+        type: 'success',
+        title: 'Institutional Admin Activated 🎓',
+        message: `Welcome ${data.user.name} (Admin for ${data.user.collegeName})!`
+      });
+      fetchAllData();
+      return true;
+    } catch (error) {
+      console.error('Institutional registration error:', error);
       addToast({ type: 'error', title: 'Registration Failed', message: error.message });
       return false;
     }
@@ -462,9 +492,9 @@ export function AppProvider({ children }) {
       tags: formData.tags || [],
       aiTags: formData.aiTags || [],
       reportedBy: {
-        id: currentUser.id,
-        name: currentUser.name,
-        role: currentUser.role
+        id: currentUser?.id || 'user_1',
+        name: currentUser?.name || 'Campus Student',
+        role: currentUser?.role || 'user'
       },
       status: formData.type === 'lost' ? 'lost' : 'found',
       blockchainHash: '0x' + Math.random().toString(16).slice(2, 10) + '...' + Math.random().toString(16).slice(2, 6)
@@ -481,7 +511,8 @@ export function AppProvider({ children }) {
         throw new Error('Failed to save report');
       }
 
-      const savedItem = await response.json();
+      const savedData = await response.json();
+      const savedItem = { ...savedData };
       setItems(prev => [savedItem, ...prev]);
 
       
@@ -502,12 +533,13 @@ export function AppProvider({ children }) {
       setNotifications(prev => [savedNotif, ...prev]);
 
       
-      const botConvId = 'conv_ai_' + currentUser.id;
+      const userObj = currentUser || { id: 'user_1', name: 'Campus Student', role: 'user' };
+      const botConvId = 'conv_ai_' + userObj.id;
       const botConv = {
         id: botConvId,
         participants: [
           { id: 'system_ai', name: 'UniRetrieve AI', avatar: null, role: 'support', status: 'online' },
-          currentUser
+          userObj
         ],
         itemTitle: 'System Assistance',
         lastMessage: `Report for ${formData.title} received.`,
@@ -539,7 +571,7 @@ export function AppProvider({ children }) {
         id: 'msg_bot_' + Date.now(),
         senderId: 'system_ai',
         senderName: 'UniRetrieve AI',
-        text: `Hello ${currentUser.name}! Your report for "${formData.title}" has been successfully saved to our database. Our AI is now searching for potential matches.`,
+        text: `Hello ${userObj.name}! Your report for "${formData.title}" has been successfully saved to our database. Our AI is now searching for potential matches.`,
         time: new Date().toISOString(),
         type: 'text',
       };
@@ -556,8 +588,16 @@ export function AppProvider({ children }) {
       }));
       
       
-      runMatchingEngine(savedItem);
-      return true;
+      if (savedItem.matches && savedData && savedData.matches && savedData.matches.length > 0) {
+        setMatches(prev => [...savedData.matches, ...prev]);
+      } else {
+        try {
+          runMatchingEngine(savedItem);
+        } catch (e) {
+          console.warn('Frontend matching notice:', e);
+        }
+      }
+      return savedItem;
 
     } catch (error) {
       console.error('Error submitting report:', error);
@@ -1234,6 +1274,7 @@ export function AppProvider({ children }) {
     ssoLogin,
     sendZkClaimRequest,
     register,
+    institutionalRegister,
     logout,
     demoUsers,
     demoLogin,

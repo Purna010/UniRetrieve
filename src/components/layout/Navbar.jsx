@@ -21,6 +21,14 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
 
+  // Filter links: Admin views dashboard and reports only; regular users can report items
+  const visibleNavLinks = navLinks.filter(link => {
+    if (currentUser?.role === 'admin') {
+      return link.to !== '/report' && link.to !== '/my-items';
+    }
+    return link.to !== '/admin';
+  });
+
   const handleNotifClick = (notif) => {
     markRead(notif.id);
     setNotifOpen(false);
@@ -49,29 +57,23 @@ export default function Navbar() {
 
             {/* Desktop nav */}
             <div className="hidden md:flex items-center gap-1">
-              {navLinks.map(link => {
-                // Hide admin link if NOT admin
-                if (link.to === '/admin' && currentUser.role !== 'admin') {
-                  return null;
-                }
-                return (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.to === '/'}
-                    className={({ isActive }) =>
-                      `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                      ${isActive
-                        ? 'text-amber-400 bg-amber-500/10 border border-amber-500/30 font-semibold'
-                        : 'text-white/60 hover:text-white hover:bg-white/5'
-                      }`
-                    }
-                  >
-                    <span className="text-xs opacity-70">{link.icon}</span>
-                    {link.label}
-                  </NavLink>
-                );
-              })}
+              {visibleNavLinks.map(link => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
+                  className={({ isActive }) =>
+                    `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
+                    ${isActive
+                      ? 'text-amber-400 bg-amber-500/10 border border-amber-500/30 font-semibold'
+                      : 'text-white/60 hover:text-white hover:bg-white/5'
+                    }`
+                  }
+                >
+                  <span className="text-xs opacity-70">{link.icon}</span>
+                  {link.label}
+                </NavLink>
+              ))}
             </div>
 
             {/* Right side */}
@@ -171,24 +173,21 @@ export default function Navbar() {
               className="md:hidden border-t border-white/5 overflow-hidden"
             >
               <div className="px-4 py-3 space-y-1">
-                {navLinks.map(link => {
-                  if (link.to === '/admin' && currentUser.role !== 'admin') return null;
-                  return (
-                    <NavLink
-                      key={link.to}
-                      to={link.to}
-                      end={link.to === '/'}
-                      onClick={() => setMobileOpen(false)}
-                      className={({ isActive }) =>
-                        `flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all
-                        ${isActive ? 'text-neon-cyan bg-neon-cyan/10' : 'text-white/50 hover:text-white hover:bg-white/5'}`
-                      }
-                    >
-                      <span>{link.icon}</span>
-                      {link.label}
-                    </NavLink>
-                  );
-                })}
+                {visibleNavLinks.map(link => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.to === '/'}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all
+                      ${isActive ? 'text-neon-cyan bg-neon-cyan/10' : 'text-white/50 hover:text-white hover:bg-white/5'}`
+                    }
+                  >
+                    <span>{link.icon}</span>
+                    {link.label}
+                  </NavLink>
+                ))}
                 <button
                   onClick={logout}
                   className="w-full flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-red-400/70 hover:text-red-400 hover:bg-red-400/10 transition-all mt-2 border-t border-white/5"

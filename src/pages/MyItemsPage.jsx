@@ -23,18 +23,11 @@ export default function MyItemsPage() {
         {activeItems.length === 0 ? (
           <p className="text-sm text-white/30 italic">No active reports.</p>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {activeItems.map(item => (
-              <motion.div key={item.id} variants={staggerItem}>
-                <ItemCard item={item} showMatch={true} />
-              </motion.div>
+              <ItemCard key={item.id} item={item} showMatch={true} />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
 
@@ -43,18 +36,11 @@ export default function MyItemsPage() {
         {pastItems.length === 0 ? (
           <p className="text-sm text-white/30 italic">No past history.</p>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 opacity-70"
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {pastItems.map(item => (
-              <motion.div key={item.id} variants={staggerItem}>
-                <ItemCard item={item} />
-              </motion.div>
+              <ItemCard key={item.id} item={item} />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

@@ -46,10 +46,21 @@ export function AIBadge() {
   );
 }
 
-export function BlockchainBadge({ hash }) {
+export function BlockchainBadge({ hash, onClick }) {
   return (
-    <span className="text-xs font-mono px-2 py-0.5 rounded-full flex items-center gap-1 bg-white/5 text-white/80 border border-white/15">
-      ⛓ {hash ? hash.slice(0, 12) + '...' : 'On-chain'}
-    </span>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`text-xs font-mono px-2.5 py-1 rounded-full flex items-center gap-1.5 transition-all text-left ${
+        onClick
+          ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 hover:border-amber-500/60 hover:shadow-[0_0_12px_rgba(245,158,11,0.3)] cursor-pointer'
+          : 'bg-white/5 text-white/80 border border-white/15'
+      }`}
+      title={onClick ? "Click to view on-chain blockchain proof certificate" : "Recorded on blockchain"}
+    >
+      <span>⛓</span>
+      <span>{hash ? hash.slice(0, 10) + '...' : 'On-chain'}</span>
+      {onClick && <span className="text-[10px] text-amber-400 font-bold ml-0.5">📜 Proof</span>}
+    </button>
   );
 }

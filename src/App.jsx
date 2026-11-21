@@ -31,7 +31,7 @@ function AppContent() {
       <Route path="/" element={<PageLayout />}>
         <Route index element={<HomePage />} />
         <Route path="items" element={<BrowseItemsPage />} />
-        <Route path="report" element={<ReportItemPage />} />
+        <Route path="report" element={currentUser?.role === 'admin' ? <Navigate to="/admin" replace /> : <ReportItemPage />} />
         <Route path="match/:matchId" element={<MatchResultPage />} />
         <Route path="chat" element={<ChatPage />} />
         <Route path="chat/:chatId" element={<ChatPage />} />
@@ -40,7 +40,9 @@ function AppContent() {
             <AdminDashboardPage />
           </ProtectedRoute>
         } />
-        <Route path="my-items" element={<MyItemsPage />} />
+        <Route path="my-items" element={currentUser?.role === 'admin' ? <Navigate to="/admin" replace /> : <MyItemsPage />} />
+        <Route path="auth" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   );

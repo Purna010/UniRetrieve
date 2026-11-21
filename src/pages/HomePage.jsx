@@ -1,10 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
 import { fadeInUp } from '../animations/variants';
 import HomeInfoCards from '../components/home/HomeInfoCards';
 
 export default function HomePage() {
+  const { currentUser } = useApp();
   const scrollToGuide = () => {
     const el = document.getElementById('info-cards-section');
     if (el) {
@@ -52,13 +54,23 @@ export default function HomePage() {
 
           {/* Dual Action Buttons */}
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <Link
-              to="/report"
-              className="px-6 py-3.5 rounded-xl font-bold text-sm text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center gap-2 transform hover:-translate-y-0.5"
-            >
-              <span>＋</span>
-              <span>Report Lost / Found</span>
-            </Link>
+            {currentUser?.role === 'admin' ? (
+              <Link
+                to="/admin"
+                className="px-6 py-3.5 rounded-xl font-bold text-sm text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center gap-2 transform hover:-translate-y-0.5"
+              >
+                <span>⚙</span>
+                <span>Admin Dashboard</span>
+              </Link>
+            ) : (
+              <Link
+                to="/report"
+                className="px-6 py-3.5 rounded-xl font-bold text-sm text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center gap-2 transform hover:-translate-y-0.5"
+              >
+                <span>＋</span>
+                <span>Report Lost / Found</span>
+              </Link>
+            )}
 
             <Link
               to="/items"
@@ -126,12 +138,21 @@ export default function HomePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/report"
-            className="px-6 py-3 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
-          >
-            Report An Item
-          </Link>
+          {currentUser?.role === 'admin' ? (
+            <Link
+              to="/admin"
+              className="px-6 py-3 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+            >
+              Admin Dashboard
+            </Link>
+          ) : (
+            <Link
+              to="/report"
+              className="px-6 py-3 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+            >
+              Report An Item
+            </Link>
+          )}
           <Link
             to="/items"
             className="px-6 py-3 rounded-xl font-semibold text-xs text-white glass-card border-white/20 hover:border-amber-400 hover:text-amber-400 transition-all"

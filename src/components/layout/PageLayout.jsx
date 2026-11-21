@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Navbar from './Navbar';
 import ToastContainer from '../ui/ToastContainer';
+import PWAInstallPrompt from '../common/PWAInstallPrompt';
 import { pageVariants, pageTransition } from '../../animations/variants';
 
 export default function PageLayout() {
@@ -45,6 +46,7 @@ export default function PageLayout() {
           <Outlet />
         </motion.main>
         <ToastContainer />
+        <PWAInstallPrompt />
         <footer className="border-t border-white/10 py-4 px-6 text-center backdrop-blur-md bg-white/5 mt-auto">
           <p className="text-xs text-white/50">
             UniRetrieve © 2025 · AI-Powered Lost & Found · 

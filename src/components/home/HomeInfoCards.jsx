@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useApp } from '../../context/AppContext';
 
 const FAQS = [
   {
@@ -73,6 +74,7 @@ const STEPS = [
 ];
 
 export default function HomeInfoCards() {
+  const { currentUser } = useApp();
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'about', 'how', 'faq'
   const [openFaq, setOpenFaq] = useState(1);
   const [faqQuery, setFaqQuery] = useState('');
@@ -310,12 +312,21 @@ export default function HomeInfoCards() {
                 Found or misplaced something on campus right now? Log it to notify the campus community immediately.
               </p>
               <div className="flex items-center gap-3 w-full sm:w-auto">
-                <Link
-                  to="/report"
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] text-center"
-                >
-                  Report Item Now
-                </Link>
+                {currentUser?.role === 'admin' ? (
+                  <Link
+                    to="/admin"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] text-center"
+                  >
+                    Admin Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    to="/report"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs text-black bg-amber-500 hover:bg-amber-400 transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] text-center"
+                  >
+                    Report Item Now
+                  </Link>
+                )}
                 <Link
                   to="/items"
                   className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-semibold text-xs text-white glass-card border-white/15 hover:border-amber-400 hover:text-amber-400 text-center transition-all"

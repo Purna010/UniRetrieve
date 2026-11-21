@@ -1,17 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export default function LocationPicker({ value, onChange }) {
+export default function LocationPicker({ value, onChange, collegeLocation }) {
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
-  const [selectedLabel, setSelectedLabel] = useState(value?.label || '');
+  const [selectedLabel, setSelectedLabel] = useState(value?.label || collegeLocation?.label || '');
+
+  // Calculate default center coordinates
+  const initialLat = value?.lat || collegeLocation?.lat || 12.9965; // Default SDMIT Ujire
+  const initialLng = value?.lng || collegeLocation?.lng || 75.3284;
 
   useEffect(() => {
+    let isCancelled = false;
     if (mapInstanceRef.current || !mapRef.current) return;
 
     import('leaflet').then((L) => {
+      if (isCancelled || !mapRef.current || mapRef.current._leaflet_id != null) return;
+
       const map = L.map(mapRef.current, {
-        center: [28.614, 77.209],
+        center: [initialLat, initialLng],
         zoom: 16,
         zoomControl: true,
         attributionControl: false,
@@ -35,6 +42,13 @@ export default function LocationPicker({ value, onChange }) {
         iconAnchor: [12, 24],
         className: '',
       });
+
+      // Place initial marker if value exists
+      if (value?.lat && value?.lng) {
+        markerRef.current = L.marker([value.lat, value.lng], { icon }).addTo(map);
+      } else if (collegeLocation?.lat && collegeLocation?.lng) {
+        markerRef.current = L.marker([collegeLocation.lat, collegeLocation.lng], { icon }).addTo(map);
+      }
 
       map.on('click', async (e) => {
         const { lat, lng } = e.latlng;
@@ -72,6 +86,7 @@ export default function LocationPicker({ value, onChange }) {
     });
 
     return () => {
+      isCancelled = true;
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -80,15 +95,61 @@ export default function LocationPicker({ value, onChange }) {
     };
   }, []);
 
+  // Update map view when collegeLocation changes
+  useEffect(() => {
+    if (mapInstanceRef.current && collegeLocation?.lat && collegeLocation?.lng) {
+      mapInstanceRef.current.setView([collegeLocation.lat, collegeLocation.lng], 16);
+      if (!value?.lat) {
+        if (markerRef.current) {
+          markerRef.current.setLatLng([collegeLocation.lat, collegeLocation.lng]);
+        }
+        setSelectedLabel(collegeLocation.label || '');
+        onChange && onChange({
+          lat: collegeLocation.lat,
+          lng: collegeLocation.lng,
+          label: collegeLocation.label
+        });
+      }
+    }
+  }, [collegeLocation]);
+
+  const handleCenterCollege = () => {
+    if (mapInstanceRef.current && collegeLocation?.lat && collegeLocation?.lng) {
+      mapInstanceRef.current.setView([collegeLocation.lat, collegeLocation.lng], 16);
+      if (markerRef.current) {
+        markerRef.current.setLatLng([collegeLocation.lat, collegeLocation.lng]);
+      }
+      setSelectedLabel(collegeLocation.label || '');
+      onChange && onChange({
+        lat: collegeLocation.lat,
+        lng: collegeLocation.lng,
+        label: collegeLocation.label
+      });
+    }
+  };
+
   return (
     <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-[11px] text-white/50">Pin point on campus map:</span>
+        {collegeLocation && (
+          <button
+            type="button"
+            onClick={handleCenterCollege}
+            className="text-[10px] text-amber-400 hover:text-amber-300 flex items-center gap-1 transition-colors"
+          >
+            <span>🎯</span> Center on Campus
+          </button>
+        )}
+      </div>
+
       <div
         ref={mapRef}
         className="w-full rounded-lg overflow-hidden border border-white/10"
         style={{ height: '260px', background: '#111' }}
       />
       {selectedLabel ? (
-        <p className="mt-2 text-xs text-neon-cyan/70 flex items-center gap-1">
+        <p className="mt-2 text-xs text-neon-cyan/80 flex items-center gap-1">
           <span>📍</span> {selectedLabel}
         </p>
       ) : (

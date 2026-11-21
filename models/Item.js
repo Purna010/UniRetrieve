@@ -20,6 +20,8 @@ const ItemSchema = new mongoose.Schema({
     name: { type: String, required: true },
     role: { type: String, required: true }
   },
+  collegeId: { type: String, default: 'sdmit_ujire' },
+  collegeName: { type: String, default: 'SDM Institute of Technology, Ujire' },
   status: { type: String, default: 'unclaimed' },
   blockchainHash: { type: String },
   blockchainBlock: { type: Number },

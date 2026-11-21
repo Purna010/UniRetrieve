@@ -49,17 +49,17 @@
 }
 
 @layer components {
-  /* Glass Utilities */
+  /* Glass Utilities - Enhanced High Visibility & Contrast */
   .glass-card {
-    @apply rounded-xl border border-white/10 backdrop-blur-xl relative overflow-hidden transition-all duration-300;
-    background: rgba(255, 255, 255, 0.04);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    @apply rounded-xl border border-slate-700/80 backdrop-blur-xl relative overflow-hidden transition-all duration-300;
+    background: rgba(15, 23, 42, 0.92); /* Slate 900 high-opacity */
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
   }
 
   .glass-panel {
-    @apply rounded-2xl border border-white/5 backdrop-blur-2xl transition-all duration-300;
-    background: rgba(15, 23, 42, 0.45); /* Slate 900 translucent */
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    @apply rounded-2xl border border-slate-700/70 backdrop-blur-2xl transition-all duration-300;
+    background: rgba(15, 23, 42, 0.90); /* Slate 900 high-opacity */
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
   }
 
   .glass-input {

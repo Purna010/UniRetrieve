@@ -1,0 +1,55 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Page Geometry and Layout ---
+% A4 dimensions: 210mm x 297mm
+% Margins calibrated for VTU / SDMIT Project Report standard formatting
+\usepackage[a4paper,
+            left=1.25in,
+            right=1.0in,
+            top=1.0in,
+            bottom=1.0in,
+            footskip=0.5in]{geometry}
+
+% --- Typography ---
+% Times New Roman font family matching TeX Gyre Termes in project report
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{setspace}
+\usepackage{microtype}
+
+% --- Page Border ---
+% Outer rectangular border of 1.0mm (2.83pt) inset by 20.32mm (0.8in) from all edges
+\usepackage{tikz}
+\usepackage{eso-pic}
+
+\AddToShipoutPictureBG*{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=1.0mm, black]
+      ([xshift=20.32mm, yshift=-20.32mm]current page.north west)
+      rectangle
+      ([xshift=-20.32mm, yshift=20.32mm]current page.south east);
+  \end{tikzpicture}%
+}
+
+% --- Formatting Specifications ---
+\pagestyle{empty} % Suppress page numbering for preliminary abstract page
+\setstretch{1.45}  % 1.5 Line Spacing standard
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{12pt}
+
+\begin{document}
+
+\begin{center}
+    \vspace*{0.3cm}
+    {\fontsize{20.66pt}{24pt}\selectfont \textbf{ABSTRACT}}
+    \vspace{0.8cm}
+\end{center}
+
+University campuses are active educational environments where high daily mobility across academic blocks, research laboratories, central libraries, cafeterias, and residential hostels frequently leads to the loss of personal belongings. Everyday articles such as student identification cards, laptops, mobile phones, wallets, chargers, and academic materials are regularly misplaced. Conventional lost-and-found procedures rely on decentralized, manual mechanisms including physical notice boards, siloed register books at security checkpoints, and informal communication channels. These traditional practices are inefficient, suffer from substantial communication delays, lack structured record management, and lack proper ownership verification mechanisms, which can lead to false claims, unauthorized handovers, and a high proportion of unclaimed assets.
+
+To address these limitations, \textbf{Uni-Retrieve: Centralized Asset Recovery System for University} is developed as a centralized web-based platform to streamline, secure, and automate campus-wide asset recovery. The system provides a unified digital interface where users can report lost or found items with comprehensive details, including categorical classification, descriptive narratives, photographic evidence, and location coordinates. Machine Learning algorithms support automated item classification, while Natural Language Processing techniques---specifically Sentence-BERT (all-MiniLM-L6-v2) and Cosine Similarity---compute semantic embeddings from descriptions to identify and rank potential matches between lost and found reports. Geospatial processing using the Haversine distance formulation across campus coordinates enables proximity-based correlation to assist users in locating misplaced belongings. To ensure that items are returned exclusively to their rightful owners, the system incorporates role-based access control and secure ownership verification protocols. Furthermore, Ethereum-based smart contracts implemented in Solidity maintain immutable, tamper-resistant transaction records of item claims and custody transitions, ensuring end-to-end transparency and operational integrity.
+
+The primary objective of Uni-Retrieve is to eliminate manual overhead, simplify item discovery, enhance match accuracy, and establish a reliable, transparent, and auditable asset recovery infrastructure. By consolidating multimodal reporting, semantic search, geospatial mapping, and blockchain-based ledger verification into a cohesive platform, Uni-Retrieve significantly improves the overall recovery rate, reduces recovery time, and provides a secure lost-and-found management solution for university campuses.
+
+\end{document}

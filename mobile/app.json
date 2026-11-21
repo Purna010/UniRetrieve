@@ -5,13 +5,22 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "uniretrieve",
     "userInterfaceStyle": "dark",
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#030712"
     },
+    "notification": {
+      "icon": "./assets/icon.png",
+      "color": "#f59e0b",
+      "androidMode": "default",
+      "androidCollapsedTitle": "UniRetrieve Campus Alert"
+    },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.uniretrieve.mobile",
+      "buildNumber": "1",
       "infoPlist": {
         "NSCameraUsageDescription": "UniRetrieve requires camera access to capture photos of lost or found campus items.",
         "NSPhotoLibraryUsageDescription": "UniRetrieve needs gallery access to upload photos of campus belongings.",
@@ -19,7 +28,10 @@
       }
     },
     "android": {
+      "package": "com.uniretrieve.mobile",
+      "versionCode": 1,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#030712"
       },
       "permissions": [
@@ -27,7 +39,9 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
       ]
     },
     "plugins": [
@@ -49,6 +63,11 @@
           "locationAlwaysAndWhenInUsePermission": "Allow UniRetrieve to use your campus location."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "uniretrieve-campus-asset-recovery"
+      }
+    }
   }
 }

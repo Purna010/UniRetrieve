@@ -10,10 +10,11 @@ const iconMap = {
   warning: { icon: '⚠', color: 'text-neon-orange', border: 'border-neon-orange/30', bg: 'bg-neon-orange/10' },
 };
 
-function Toast({ toast }) {
+const Toast = React.forwardRef(function Toast({ toast }, ref) {
   const style = iconMap[toast.type] || iconMap.info;
   return (
     <motion.div
+      ref={ref}
       layout
       variants={toastVariants}
       initial="initial"
@@ -31,7 +32,7 @@ function Toast({ toast }) {
       </div>
     </motion.div>
   );
-}
+});
 
 export default function ToastContainer() {
   const { toasts } = useApp();

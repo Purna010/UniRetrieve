@@ -1,16 +1,28 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../context/AppContext';
-import { fadeInDown, fadeInUp } from '../animations/variants';
+import { fadeInDown } from '../animations/variants';
+import { COLLEGES } from '../data/colleges';
 
 export default function AuthPage() {
-  const { login, ssoLogin, register, demoUsers, demoLogin } = useApp();
+  const { login, ssoLogin, register, institutionalRegister, demoUsers, demoLogin } = useApp();
   const [mode, setMode] = useState('login');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [studentId, setStudentId] = useState('');
+  const [collegeId, setCollegeId] = useState('sdmit_ujire');
+
+  // Institutional Staff Modal state
+  const [showStaffModal, setShowStaffModal] = useState(false);
+  const [staffCollegeId, setStaffCollegeId] = useState('sdmit_ujire');
+  const [staffName, setStaffName] = useState('');
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffId, setStaffId] = useState('');
+  const [staffDesignation, setStaffDesignation] = useState('Campus Faculty / Staff');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [isStaffSubmitting, setIsStaffSubmitting] = useState(false);
 
   const handleDemoLogin = async (role) => {
     const user = demoUsers.find(u => u.role === role);
@@ -24,9 +36,32 @@ export default function AuthPage() {
     if (mode === 'login') {
       await login(email, password);
     } else if (mode === 'register') {
-      await register(name, email, password, studentId);
+      await register(name, email, password, studentId, collegeId);
     }
   };
+
+  const handleStaffSubmit = async (e) => {
+    e.preventDefault();
+    setIsStaffSubmitting(true);
+    try {
+      const ok = await institutionalRegister({
+        name: staffName,
+        email: staffEmail,
+        password: staffPassword,
+        staffId: staffId,
+        designation: staffDesignation,
+        collegeId: staffCollegeId
+      });
+      if (ok) {
+        setShowStaffModal(false);
+      }
+    } finally {
+      setIsStaffSubmitting(false);
+    }
+  };
+
+  const selectedCollegeObj = COLLEGES.find(c => c.id === collegeId) || COLLEGES[0];
+  const selectedStaffCollegeObj = COLLEGES.find(c => c.id === staffCollegeId) || COLLEGES[0];
 
   return (
     <div className="min-h-screen bg-dark-base flex flex-col items-center justify-center relative overflow-hidden px-4 py-8">
@@ -109,7 +144,7 @@ export default function AuthPage() {
                   >
                     <div>
                       <p className="text-sm font-bold text-white group-hover:text-neon-purple transition-colors">Login as Admin</p>
-                      <p className="text-xs text-white/40">Hamsaveeni (Campus Faculty)</p>
+                      <p className="text-xs text-white/40">Hamsaveeni (Campus Faculty - SDMIT Ujire)</p>
                     </div>
                     <span className="text-neon-purple/50 group-hover:text-neon-purple">→</span>
                   </button>
@@ -120,7 +155,7 @@ export default function AuthPage() {
                   >
                     <div>
                       <p className="text-sm font-bold text-white group-hover:text-neon-cyan transition-colors">Login as Reporter</p>
-                      <p className="text-xs text-white/40">Anush Kumar (Student)</p>
+                      <p className="text-xs text-white/40">Anush Kumar (Student - SDMIT Ujire)</p>
                     </div>
                     <span className="text-neon-cyan/50 group-hover:text-neon-cyan">→</span>
                   </button>
@@ -149,14 +184,33 @@ export default function AuthPage() {
                         className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-neon-cyan/50 transition-colors"
                       />
                     </div>
+                    
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-white/60">Student ID Number</label>
+                      <label className="text-xs font-semibold text-white/60">College / Institute</label>
+                      <select
+                        value={collegeId}
+                        onChange={(e) => setCollegeId(e.target.value)}
+                        className="w-full bg-[#0b1120] border border-white/10 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-cyan/50 transition-colors"
+                      >
+                        {COLLEGES.map((c) => (
+                          <option key={c.id} value={c.id} className="bg-[#0b1120] text-white">
+                            {c.shortName}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-[10px] text-neon-cyan/70 mt-1 flex items-center gap-1">
+                        <span>📍</span> {selectedCollegeObj.location.label}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-white/60">Student ID / USN</label>
                       <input
                         type="text"
                         required
                         value={studentId}
                         onChange={(e) => setStudentId(e.target.value)}
-                        placeholder="STUDENT123"
+                        placeholder="e.g. 4SU23CS001"
                         className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-neon-cyan/50 transition-colors"
                       />
                     </div>
@@ -197,7 +251,7 @@ export default function AuthPage() {
                   type="submit"
                   className="w-full mt-2 bg-gradient-to-r from-neon-cyan/80 to-neon-purple/80 hover:from-neon-cyan hover:to-neon-purple text-white font-bold py-3 px-4 rounded-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_15px_rgba(0,240,255,0.3)] hover:shadow-[0_0_25px_rgba(0,240,255,0.5)]"
                 >
-                  {mode === 'login' ? 'Sign In' : 'Create Account'}
+                  {mode === 'login' ? 'Sign In' : 'Create Student Account'}
                 </button>
 
                 <div className="relative my-4 flex items-center justify-center">
@@ -209,7 +263,7 @@ export default function AuthPage() {
 
                 <button
                   type="button"
-                  onClick={() => ssoLogin('anush@univ.edu')}
+                  onClick={() => setShowStaffModal(true)}
                   className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg bg-white/5 border border-amber-500/30 hover:border-amber-500/60 hover:bg-amber-500/10 text-white text-xs font-bold transition-all group shadow-[0_0_12px_rgba(245,158,11,0.15)]"
                 >
                   <span className="text-amber-400 text-sm">🎓</span>
@@ -224,6 +278,148 @@ export default function AuthPage() {
           By continuing, you agree to UniRetrieve's Terms of Service and Privacy Policy.
         </div>
       </motion.div>
+
+      {/* Institutional Staff / Admin Registration Modal */}
+      <AnimatePresence>
+        {showStaffModal && (
+          <div 
+            onClick={() => setShowStaffModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-panel border-amber-500/40 bg-[#0d1527] max-w-lg w-full p-6 sm:p-8 rounded-2xl shadow-[0_0_40px_rgba(245,158,11,0.2)] text-left relative overflow-hidden"
+            >
+              <div className="flex items-start justify-between border-b border-white/10 pb-4 mb-5">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">🎓</span>
+                    <h2 className="text-lg font-bold text-white">Institutional Staff & College Admin</h2>
+                  </div>
+                  <p className="text-xs text-white/60 mt-1">
+                    Designated faculty or campus security staff registration. Configures college-level administrator privileges.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowStaffModal(false)}
+                  className="text-white/40 hover:text-white text-lg p-1 transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form onSubmit={handleStaffSubmit} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-white/70">Select Institution / College</label>
+                  <select
+                    value={staffCollegeId}
+                    onChange={(e) => setStaffCollegeId(e.target.value)}
+                    className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  >
+                    {COLLEGES.map((c) => (
+                      <option key={c.id} value={c.id} className="bg-[#0b1120] text-white">
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-amber-300/80">
+                    📍 {selectedStaffCollegeObj.location.label}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-white/70">Staff Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={staffName}
+                      onChange={(e) => setStaffName(e.target.value)}
+                      placeholder="e.g. Prof. Shreyans Sugga"
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-white/70">Staff / Employee ID</label>
+                    <input
+                      type="text"
+                      required
+                      value={staffId}
+                      onChange={(e) => setStaffId(e.target.value)}
+                      placeholder="e.g. SDMIT-CS-01"
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-white/70">Designation / Role</label>
+                  <input
+                    type="text"
+                    required
+                    value={staffDesignation}
+                    onChange={(e) => setStaffDesignation(e.target.value)}
+                    placeholder="e.g. Assistant Professor / Security Admin"
+                    className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-white/70">Official Institutional Email</label>
+                    <input
+                      type="email"
+                      required
+                      value={staffEmail}
+                      onChange={(e) => setStaffEmail(e.target.value)}
+                      placeholder={`staff@${selectedStaffCollegeObj.domain}`}
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-white/70">Password</label>
+                    <input
+                      type="password"
+                      required
+                      value={staffPassword}
+                      onChange={(e) => setStaffPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="submit"
+                    disabled={isStaffSubmitting}
+                    className="flex-1 py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold text-xs transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] disabled:opacity-50"
+                  >
+                    {isStaffSubmitting ? 'Registering...' : 'Register as College Admin'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowStaffModal(false);
+                      ssoLogin('security@univ.edu');
+                    }}
+                    className="py-2.5 px-4 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-semibold transition-colors"
+                  >
+                    Quick SSO Demo Login
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
