@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../../context/AppContext';
 import { getInitials, timeAgo } from '../../utils/helpers';
 import { fadeInDown } from '../../animations/variants';
-import SystemStatusBadge from '../common/SystemStatusBadge';
 
 const navLinks = [
   { to: '/', label: 'Home', icon: '◈' },
@@ -78,7 +77,6 @@ export default function Navbar() {
 
             {/* Right side */}
             <div className="flex items-center gap-3">
-              <SystemStatusBadge />
               {/* Notifications */}
               <div className="relative">
                 <button
