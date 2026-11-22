@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext';
 import PageLayout from './components/layout/PageLayout';
 
 import HomePage from './pages/HomePage';
+import LandingPage from './pages/LandingPage';
 import BrowseItemsPage from './pages/BrowseItemsPage';
 import ReportItemPage from './pages/ReportItemPage';
 import MatchResultPage from './pages/MatchResultPage';
@@ -24,10 +25,23 @@ function ProtectedRoute({ children, adminOnly = false }) {
 function AppContent() {
   const { currentUser } = useApp();
   
-  if (!currentUser) return <AuthPage />;
+  if (!currentUser) {
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/landing" element={<LandingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/" element={<PageLayout />}>
+          <Route path="items" element={<BrowseItemsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
 
   return (
     <Routes>
+      <Route path="/landing" element={<LandingPage />} />
       <Route path="/" element={<PageLayout />}>
         <Route index element={<HomePage />} />
         <Route path="items" element={<BrowseItemsPage />} />
