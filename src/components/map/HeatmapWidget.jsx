@@ -1,60 +1,42 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 
 const TILE_LAYERS = {
   normal: {
-    name: 'Map',
+    name: 'Normal',
     icon: '🗺️',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    options: {
-      subdomains: 'abcd',
-      maxZoom: 20,
-      attribution: '© OpenStreetMap, © CARTO'
-    }
+    url: 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '© Google Maps'
   },
   satellite: {
     name: 'Satellite',
     icon: '🛰️',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    overlayUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-    options: {
-      maxZoom: 19,
-      attribution: '© Esri, Maxar'
-    }
+    url: 'https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '© Google Maps Satellite'
   },
   '3d': {
     name: '3D Terrain',
     icon: '🏔️',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    options: {
-      maxZoom: 19,
-      attribution: '© Esri, USGS'
-    }
-  },
-  dark: {
-    name: 'Dark',
-    icon: '🌙',
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    options: {
-      subdomains: 'abcd',
-      maxZoom: 20,
-      attribution: '© OpenStreetMap, © CARTO'
-    }
+    url: 'https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '© Google Maps Terrain'
   }
 };
 
 export default function HeatmapWidget({ points = [], zones = [], defaultCenter = null }) {
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
-  const currentTileLayerRef = useRef(null);
-  const currentOverlayLayerRef = useRef(null);
+  const tileLayerRef = useRef(null);
   const LRef = useRef(null);
 
   const [mapType, setMapType] = useState('normal');
-  const [is3DActive, setIs3DActive] = useState(false);
-  const [showHybridLabels, setShowHybridLabels] = useState(true);
+  const [is3DTilt, setIs3DTilt] = useState(false);
 
-  // Compute center from zones or points if available
-  const computedCenter = React.useMemo(() => {
+  const computedCenter = useMemo(() => {
     if (defaultCenter && defaultCenter.lat && defaultCenter.lng) {
       return [defaultCenter.lat, defaultCenter.lng];
     }
@@ -68,31 +50,14 @@ export default function HeatmapWidget({ points = [], zones = [], defaultCenter =
       const avgLng = points.reduce((acc, p) => acc + p[1], 0) / points.length;
       return [avgLat, avgLng];
     }
-    return [12.9965, 75.3284]; // Default to SDMIT Ujire
+    return [12.9965, 75.3284];
   }, [zones, points, defaultCenter]);
 
-  const applyTileLayer = (type, hybrid = showHybridLabels) => {
-    const map = mapInstanceRef.current;
-    const L = LRef.current;
-    if (!map || !L) return;
-
-    if (currentTileLayerRef.current) {
-      map.removeLayer(currentTileLayerRef.current);
-      currentTileLayerRef.current = null;
-    }
-    if (currentOverlayLayerRef.current) {
-      map.removeLayer(currentOverlayLayerRef.current);
-      currentOverlayLayerRef.current = null;
-    }
-
-    const cfg = TILE_LAYERS[type] || TILE_LAYERS.normal;
-    currentTileLayerRef.current = L.tileLayer(cfg.url, cfg.options).addTo(map);
-
-    if (type === 'satellite' && hybrid && cfg.overlayUrl) {
-      currentOverlayLayerRef.current = L.tileLayer(cfg.overlayUrl, {
-        maxZoom: 19,
-        pane: 'overlayPane'
-      }).addTo(map);
+  const handleMapTypeChange = (type) => {
+    setMapType(type);
+    const cfg = TILE_LAYERS[type];
+    if (tileLayerRef.current && cfg) {
+      tileLayerRef.current.setUrl(cfg.url);
     }
   };
 
@@ -111,8 +76,14 @@ export default function HeatmapWidget({ points = [], zones = [], defaultCenter =
         attributionControl: false,
       });
 
+      const cfg = TILE_LAYERS[mapType] || TILE_LAYERS.normal;
+      const layer = L.tileLayer(cfg.url, {
+        subdomains: cfg.subdomains,
+        maxZoom: cfg.maxZoom,
+      }).addTo(map);
+
+      tileLayerRef.current = layer;
       mapInstanceRef.current = map;
-      applyTileLayer(mapType, showHybridLabels);
 
       // Add high loss zone areas
       zones.forEach(zone => {
@@ -152,98 +123,66 @@ export default function HeatmapWidget({ points = [], zones = [], defaultCenter =
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
-        currentTileLayerRef.current = null;
-        currentOverlayLayerRef.current = null;
+        tileLayerRef.current = null;
       }
     };
   }, []);
 
-  useEffect(() => {
-    applyTileLayer(mapType, showHybridLabels);
-  }, [mapType, showHybridLabels]);
-
   const handleCenter = () => {
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo(computedCenter, 16, { duration: 1.0 });
+      mapInstanceRef.current.flyTo(computedCenter, 16, { duration: 0.8 });
     }
-  };
-
-  const toggle3DTilt = () => {
-    setIs3DActive(prev => {
-      const next = !prev;
-      if (next && mapType === 'normal') setMapType('3d');
-      return next;
-    });
   };
 
   return (
     <div className="flex flex-col w-full bg-[#0f172a] rounded-xl overflow-hidden border border-white/10 shadow-2xl">
-      {/* Google Maps Style Header Bar */}
+      {/* Header bar */}
       <div className="p-2.5 bg-[#0b1120] border-b border-white/10 flex items-center justify-between gap-2 z-20">
-        <div className="flex items-center gap-2">
-          {/* Layer switcher */}
-          <div className="flex items-center bg-[#1e293b] border border-white/10 rounded-lg p-0.5">
-            {Object.entries(TILE_LAYERS).map(([key, cfg]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setMapType(key);
-                  if (key === '3d') setIs3DActive(true);
-                }}
-                className={`px-2.5 py-1 rounded text-xs font-semibold flex items-center gap-1 transition-all ${
-                  mapType === key
-                    ? 'bg-amber-500 text-black font-bold shadow'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                <span>{cfg.icon}</span>
-                <span>{cfg.name}</span>
-              </button>
-            ))}
-          </div>
-
-          {mapType === 'satellite' && (
+        <div className="flex items-center bg-[#1e293b] border border-white/10 rounded-lg p-0.5">
+          {Object.entries(TILE_LAYERS).map(([key, cfg]) => (
             <button
+              key={key}
               type="button"
-              onClick={() => setShowHybridLabels(prev => !prev)}
-              className="px-2 py-1 rounded text-[10px] bg-white/10 text-white/80 hover:text-white border border-white/15"
+              onClick={() => handleMapTypeChange(key)}
+              className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                mapType === key
+                  ? 'bg-amber-500 text-black font-bold shadow'
+                  : 'text-white/70 hover:text-white hover:bg-white/10'
+              }`}
             >
-              Labels {showHybridLabels ? 'ON' : 'OFF'}
+              <span>{cfg.icon}</span>
+              <span>{cfg.name}</span>
             </button>
-          )}
+          ))}
         </div>
 
-        {/* 3D Tilt toggle */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggle3DTilt}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 border ${
-              is3DActive
-                ? 'bg-amber-500 text-black border-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.4)]'
-                : 'bg-[#1e293b] text-white/80 border-white/10 hover:bg-white/10'
-            }`}
-          >
-            <span>{is3DActive ? '🧊 3D Active' : '📐 3D View'}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIs3DTilt(prev => !prev)}
+          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 border ${
+            is3DTilt
+              ? 'bg-amber-500 text-black border-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.4)]'
+              : 'bg-[#1e293b] text-white/80 border-white/10 hover:bg-white/10'
+          }`}
+        >
+          <span>📐 {is3DTilt ? '3D Active' : '3D View'}</span>
+        </button>
       </div>
 
-      {/* Map Viewport with 3D Container */}
+      {/* Map viewport */}
       <div className="relative w-full map-3d-perspective-container" style={{ minHeight: '340px' }}>
         <div
           ref={mapRef}
-          className={`w-full transition-transform duration-500 ${is3DActive ? 'map-3d-tilt-active' : 'map-3d-tilt-inactive'}`}
+          className={`w-full transition-transform duration-500 ${is3DTilt ? 'map-3d-tilt-active' : 'map-3d-tilt-inactive'}`}
           style={{ height: '340px', background: '#0f172a' }}
         />
 
-        {/* Floating Google Maps Style Zoom & Recenter Controls */}
+        {/* Floating controls */}
         <div className="absolute bottom-3 right-3 z-[1000] flex flex-col gap-1.5 items-center">
           <button
             type="button"
             onClick={handleCenter}
-            className="w-8 h-8 rounded-full bg-[#0f172a]/90 backdrop-blur-md border border-white/20 text-amber-400 hover:text-white hover:bg-amber-500/80 shadow-lg flex items-center justify-center transition-all hover:scale-105"
+            className="w-8 h-8 rounded-full bg-[#0f172a]/95 backdrop-blur-md border border-white/20 text-amber-400 hover:text-white hover:bg-amber-500 shadow-lg flex items-center justify-center transition-all hover:scale-105"
             title="Center Incident Clusters"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -255,7 +194,7 @@ export default function HeatmapWidget({ points = [], zones = [], defaultCenter =
             </svg>
           </button>
 
-          <div className="flex flex-col bg-[#0f172a]/90 backdrop-blur-md border border-white/20 rounded-lg overflow-hidden shadow-lg">
+          <div className="flex flex-col bg-[#0f172a]/95 backdrop-blur-md border border-white/20 rounded-lg overflow-hidden shadow-lg">
             <button
               type="button"
               onClick={() => mapInstanceRef.current && mapInstanceRef.current.zoomIn()}
