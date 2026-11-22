@@ -677,11 +677,12 @@ export default function ReportItemPage() {
               </div>
               
               <div className="p-4 flex-grow overflow-hidden">
-                <div className="h-[50vh] md:h-[60vh] rounded-xl overflow-hidden border border-white/10">
+                <div className="h-[55vh] md:h-[65vh] rounded-xl overflow-hidden border border-white/10">
                   <LocationPicker
                     collegeLocation={getCollegeById(form.collegeId || 'sdmit_ujire').location}
                     value={form.location}
                     onChange={(loc) => set('location', loc)}
+                    height="100%"
                   />
                 </div>
               </div>

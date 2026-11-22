@@ -160,31 +160,68 @@
     border: 1px solid rgba(255, 255, 255, 0.15);
   }
 
-  /* Leaflet overrides */
+  /* Google Maps Leaflet styling */
   .leaflet-container {
-    background: theme('colors.dark-panel') !important;
-    border-radius: 8px;
+    background: #0f172a !important;
+    border-radius: 12px;
+    font-family: inherit;
   }
 
+  /* Clean tile rendering without distortion */
   .leaflet-tile {
-    filter: invert(1) hue-rotate(180deg) brightness(0.6) saturate(0.8);
+    transition: opacity 0.2s ease-in-out;
   }
 
-  .leaflet-control-zoom a {
-    background: theme('colors.dark-card') !important;
-    color: #00f5ff !important;
-    border-color: theme('colors.dark-border') !important;
+  .map-tiles-dark-filter .leaflet-tile {
+    filter: invert(1) hue-rotate(180deg) brightness(0.7) contrast(1.1);
+  }
+
+  /* Google Maps Red Teardrop Marker Pin */
+  .gmaps-marker-wrapper {
+    position: relative;
+    cursor: pointer;
+  }
+  .gmaps-pin-bounce {
+    animation: gmapsPinDrop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes gmapsPinDrop {
+    0% { transform: translateY(-20px) scale(0.8); opacity: 0; }
+    70% { transform: translateY(4px) scale(1.05); opacity: 1; }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  /* 3D Map Tilt Perspective */
+  .map-3d-perspective-container {
+    perspective: 1200px;
+    overflow: hidden;
+  }
+  .map-3d-tilt-active {
+    transform: rotateX(26deg) scale(1.04);
+    transform-origin: 50% 90%;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  }
+  .map-3d-tilt-inactive {
+    transform: rotateX(0deg) scale(1);
+    transform-origin: 50% 90%;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .leaflet-control-zoom {
+    display: none !important; /* Replaced by custom Google Maps style controls */
   }
 
   .leaflet-popup-content-wrapper {
-    background: theme('colors.dark-panel') !important;
+    background: rgba(15, 23, 42, 0.95) !important;
     color: white !important;
-    border: 1px solid rgba(0, 245, 255, 0.3) !important;
-    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 10px !important;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
   }
 
   .leaflet-popup-tip {
-    background: theme('colors.dark-panel') !important;
+    background: rgba(15, 23, 42, 0.95) !important;
   }
 }
 
