@@ -170,9 +170,7 @@ export async function classifyImages(files) {
   // Call backend classification API
   if (base64List.length > 0) {
     try {
-      const endpoint = typeof window !== 'undefined' && window.location.port === '5173'
-        ? 'http://localhost:3001/api/ai/classify-images'
-        : '/api/ai/classify-images';
+      const endpoint = '/api/ai/classify-images';
 
       const res = await fetch(endpoint, {
         method: 'POST',

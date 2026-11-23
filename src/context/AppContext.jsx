@@ -4,15 +4,15 @@ import { mockConversations, mockMessages, demoUsers } from '../data/mockChat';
 import { mockNotifications } from '../data/mockNotifications';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3001');
+const socket = io();
 
 const AppContext = createContext(null);
 
-const API_URL = 'http://localhost:3001/api';
+const API_URL = '/api';
 
 const originalFetch = window.fetch;
 window.fetch = async function (url, options = {}) {
-  if (typeof url === 'string' && url.includes('http://localhost:3001/api')) {
+  if (typeof url === 'string' && (url.includes('/api') || url.includes(':3001/api'))) {
     const token = localStorage.getItem('uniretrieve_token');
     if (token) {
       if (options.headers instanceof Headers) {

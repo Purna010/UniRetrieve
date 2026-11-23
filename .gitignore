@@ -28,3 +28,6 @@ artifacts/
 *.njsproj
 *.sln
 *.sw?
+
+cloudflared.exe
+*.crdownload
