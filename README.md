@@ -87,6 +87,4 @@ python app.py
 
 ---
 
-## Security & Privacy
-- Sensitive credentials, `.env` files, local database dumps, and personal test media are excluded from version control via `.gitignore`.
-- Uploaded images pass through automated PII redaction before being surfaced in public listings.
+
