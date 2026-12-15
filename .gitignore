@@ -43,6 +43,17 @@ data/
 *.zip
 *.tldr
 *.traineddata
+*.tex
+UniRetrieve_Project_Documentation.html
+UniRetrieve_Technical_Architecture_and_Component_Guide.html
+2026CSEPT2_README.md
+EXHIBITION_SETUP_GUIDE.md
+build_abstract_pdf.py
+compile_technical_guide_pdf.py
+generate_*.py
+make_pdf.cjs
+make_pdf.js
+public/items/
 ss/
 test images/
 diagram img/
