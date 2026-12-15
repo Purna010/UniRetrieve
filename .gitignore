@@ -31,3 +31,21 @@ artifacts/
 
 cloudflared.exe
 *.crdownload
+
+# Database & user data
+db.json
+data/
+
+# Unnecessary documents, media, and test artifacts
+*.pdf
+*.docx
+*.mp4
+*.zip
+*.tldr
+*.traineddata
+ss/
+test images/
+diagram img/
+SystemArchitecture.png
+test_report.json
+final_system_test_report.json
